@@ -25,12 +25,11 @@
                 @if (!string.IsNullOrWhiteSpace(DownloadMessage)) { <div class="inline-message error">@DownloadMessage</div> }
             @if (IsNoSourceFound && Media is not null)
             {
-                <p>Surveillez ce média : les indexeurs seront vérifiés automatiquement.</p>
                 @if (CanManageIndexers)
                 {
                     <p><a href="/configuration#indexes">Configurer les indexeurs</a></p>
                 }
-                @if (IsOnWatchlist) { <small>Ajouté à la liste « À surveiller ».</small> }
+                @if (IsOnWatchlist) { <span class="watchlist-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /></svg>@(SeasonNumber is not null && EpisodeNumber is not null ? "Cet épisode est déjà surveillé." : "Ce média est déjà surveillé.")</span> }
                 else { <AppButton Variant="light" Disabled="@IsAddingToWatchlist" OnClick="AddToWatchlistAsync">@(IsAddingToWatchlist ? "Ajout…" : "＋ À surveiller")</AppButton> }
             }
             <div class="watch-status-actions"><AppButton Variant="light" Href="@MediaInfoUrl">← Retour à la fiche</AppButton><AppButton Variant="glass" Href="/bibliotheque">Ma bibliothèque</AppButton></div>
@@ -221,6 +220,18 @@
         DownloadMessage = null;
         IsNoSourceFound = false;
         IsOnWatchlist = false;
+        if (TmdbId > 0)
+        {
+            try
+            {
+                var watchlist = await Http.GetFromJsonAsync<List<WatchlistItem>>("/api/watchlist");
+                var watchKey = MediaType.Equals("tv", StringComparison.OrdinalIgnoreCase) && SeasonNumber is not null && EpisodeNumber is not null
+                    ? $"tv-{TmdbId}-s{SeasonNumber:00}e{EpisodeNumber:00}"
+                    : $"{MediaType}-{TmdbId}";
+                IsOnWatchlist = watchlist?.Any(item => string.Equals(item.Key, watchKey, StringComparison.Ordinal)) == true;
+            }
+            catch (HttpRequestException) { IsOnWatchlist = false; }
+        }
         NextEpisodeScheduled = false;
         NextEpisodeRetryAfter = DateTimeOffset.MinValue;
         SubtitleError = null;
@@ -741,6 +752,7 @@
     private sealed record SubtitleChoice(string Key, string Name, string Language, string Source, bool IsDownloaded, int MatchScore);
     private sealed record SubtitleSelectionRequest(string Key, string? Language);
     private sealed record UserStatusResponse(bool Enabled, bool Authenticated, bool Administrator, string? UserName);
+    private sealed record WatchlistItem(string Key);
     private sealed record LibraryItemsResponse(List<LibraryItem> Items);
     private sealed record LibraryItem(string Name, string Path, int TmdbId, string MediaType, int? SeasonNumber, int? EpisodeNumber, string? PosterUrl = null);
 }

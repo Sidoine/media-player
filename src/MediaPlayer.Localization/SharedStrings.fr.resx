@@ -166,7 +166,7 @@
   <data name="Common_NotFoundTitle" xml:space="preserve"><value>Cette page n’existe pas</value></data>
   <data name="Common_BackHome" xml:space="preserve"><value>Retour à l’accueil</value></data>
   <data name="Common_ApiConfigurationRequired" xml:space="preserve"><value>Configuration des clés API requise…</value></data>
-  <data name="Footer_TmdbDisclaimer" xml:space="preserve"><value>Les métadonnées et affiches proviennent de TMDB. ÉCRAN n’est ni approuvé ni certifié par TMDB.</value></data>
+  <data name="Footer_TmdbDisclaimer" xml:space="preserve"><value>Les métadonnées et affiches proviennent de TMDB. Bobine n’est ni approuvé ni certifié par TMDB.</value></data>
   <data name="Home_WatchingEyebrow" xml:space="preserve"><value>À REPRENDRE</value></data>
   <data name="Home_CacheTitle" xml:space="preserve"><value>À regarder</value></data>
   <data name="Home_WatchlistTitle" xml:space="preserve"><value>À surveiller</value></data>
@@ -268,4 +268,6 @@
   <data name="Genre_Soap" xml:space="preserve"><value>Soap</value></data>
   <data name="Genre_TalkShow" xml:space="preserve"><value>Talk-show</value></data>
   <data name="Home_DownloadedMovie" xml:space="preserve"><value>Téléchargé</value></data>
+  <data name="Details_Cached" xml:space="preserve"><value>En cache</value></data>
+  <data name="Details_Watchlisted" xml:space="preserve"><value>Surveillé</value></data>
 </root>

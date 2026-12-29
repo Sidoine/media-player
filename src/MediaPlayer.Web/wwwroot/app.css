@@ -67,7 +67,9 @@
 .season-tabs button.active, .season-tabs button:hover { background: #f1f1f3; border-color: #f1f1f3; color: #14151a; }
 .episode-list { display: grid; }
 .episode-card { display: grid; grid-template-columns: minmax(190px, 28%) 1fr; gap: 22px; padding: 22px 0; border-bottom: 1px solid #272830; }
-.episode-still { aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; border-radius: 5px; background: linear-gradient(135deg,#2b2c34,#15161b); color: #b8bac2; font-size: 13px; }
+.episode-still { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; border-radius: 5px; background: linear-gradient(135deg,#2b2c34,#15161b); color: #b8bac2; font-size: 13px; }
+.episode-status-badges { position: absolute; top: 9px; right: 9px; display: flex; gap: 6px; }
+.episode-status-badges .media-status-badge { position: static; }
 .episode-still img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .episode-copy { min-width: 0; }
 .episode-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; }
@@ -87,6 +89,8 @@
 .media-status-badge.downloaded { background: #17633fdf; }
 .media-status-badge.downloading { background: #9a5b10ed; }
 .media-status-badge.watchlisted { background: #474b65ed; }
+.watchlist-status { display: inline-flex; align-items: center; gap: 7px; color: #bcbec6; font-size: 12px; line-height: 1.5; }
+.watchlist-status svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .indexer-dashboard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .dashboard-card { display: flex; min-width: 0; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid #282930; border-radius: 6px; background: #111217; }
 .dashboard-card > strong { font-size: 14px; }

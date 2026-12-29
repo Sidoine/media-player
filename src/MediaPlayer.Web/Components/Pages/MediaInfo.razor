@@ -78,10 +78,25 @@ else if (Details is not null)
                             @foreach (var episode in SelectedEpisodes)
                             {
                                 var progress = FindProgress(episode);
+                                var key = (episode.SeasonNumber, episode.EpisodeNumber);
                                 <article class="episode-card" @key="episode.EpisodeNumber">
                                     <div class="episode-still">
+                                        <div class="episode-status-badges">
+                                            @if (CachedEpisodes.Contains(key))
+                                            {
+                                                <span class="media-status-badge downloaded" role="img" aria-label="@L["Details_Cached"]" title="@L["Details_Cached"]">
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                                                </span>
+                                            }
+                                            @if (WatchlistedEpisodes.Contains(key))
+                                            {
+                                                <span class="media-status-badge watchlisted" role="img" aria-label="@L["Details_Watchlisted"]" title="@L["Details_Watchlisted"]">
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /></svg>
+                                                </span>
+                                            }
+                                        </div>
                                         @if (!string.IsNullOrWhiteSpace(episode.Still)) { <img src="@episode.Still" alt="Image de l’épisode @episode.EpisodeNumber" loading="lazy" /> }
-                                        else { <span>S@episode.SeasonNumber.ToString("00") · E@episode.EpisodeNumber.ToString("00")</span> }
+                                        else { <span>@($"S{episode.SeasonNumber:00} · E{episode.EpisodeNumber:00}")</span> }
                                     </div>
                                     <div class="episode-copy">
                                         <div class="episode-heading"><strong>@episode.EpisodeNumber.ToString("00") · @episode.Title</strong>@if (progress?.IsCompleted == true) { <span class="episode-watched">@L["Details_Watched"]</span> }</div>
@@ -131,6 +146,8 @@ else if (Details is not null)
     private int SelectedSeasonNumber;
     private Dictionary<int, List<EpisodeDetails>> EpisodesBySeason = [];
     private List<WatchProgressEntry> EpisodeProgress = [];
+    private HashSet<(int Season, int Episode)> CachedEpisodes = [];
+    private HashSet<(int Season, int Episode)> WatchlistedEpisodes = [];
     private List<StreamingProviderAvailability> StreamingProviders = [];
     private List<EpisodeDetails> SelectedEpisodes => EpisodesBySeason.GetValueOrDefault(SelectedSeasonNumber) ?? [];
     private IEnumerable<EpisodeDetails> AllEpisodes => EpisodesBySeason.Values.SelectMany(items => items).OrderBy(item => item.SeasonNumber).ThenBy(item => item.EpisodeNumber);
@@ -170,6 +187,8 @@ else if (Details is not null)
         Details = null;
         EpisodesBySeason = [];
         EpisodeProgress = [];
+        CachedEpisodes.Clear();
+        WatchlistedEpisodes.Clear();
         StreamingProviders = [];
         try
         {
@@ -182,7 +201,7 @@ else if (Details is not null)
                 if (Details is not null)
                 {
                     var availability = LoadStreamingAvailabilityAsync(type);
-                    if (type == "tv") await Task.WhenAll(LoadEpisodesAsync(), availability);
+                    if (type == "tv") await Task.WhenAll(LoadEpisodesAsync(), LoadEpisodeStatusAsync(TmdbId), availability);
                     else await availability;
                 }
             }
@@ -215,6 +234,31 @@ else if (Details is not null)
             StreamingProviders = await Http.GetFromJsonAsync<List<StreamingProviderAvailability>>($"/api/streaming/{type}/{TmdbId}?title={title}") ?? [];
         }
         catch (HttpRequestException) { StreamingProviders = []; }
+    }
+
+    private sealed record LocalMediaStateResponse(List<MediaDownloadStatus> Downloads, List<MediaWatchlistEntry> Watchlist);
+
+    private async Task LoadEpisodeStatusAsync(int seriesId)
+    {
+        try
+        {
+            var state = await Http.GetFromJsonAsync<LocalMediaStateResponse>("/api/catalog/local-status");
+            if (state is null || TmdbId != seriesId || MediaType != "tv") return;
+
+            foreach (var item in state.Downloads ?? [])
+                if (item.TmdbId == seriesId && item.MediaType == "tv" && (item.Completed || item.State == "Disponible")
+                    && item.SeasonNumber is int season && item.EpisodeNumber is int episode)
+                    CachedEpisodes.Add((season, episode));
+
+            foreach (var item in state.Watchlist ?? [])
+                if (item.TmdbId == seriesId && item.MediaType == "tv"
+                    && item.SeasonNumber is int season && item.EpisodeNumber is int episode)
+                    WatchlistedEpisodes.Add((season, episode));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            // The episode guide remains usable without local badges.
+        }
     }
 
     private async Task LoadEpisodesAsync()

@@ -50,16 +50,31 @@ test('a film with no matching torrent source can be added to the watchlist', asy
   await expect(page).toHaveURL(/\/lecture\/movie\/1283515/);
   await expect(page.getByText('Aucune source ne propose de correspondance pour ce titre.')).toBeVisible();
   await page.getByRole('button', { name: /À surveiller/ }).click();
-  await expect(page.getByText('Ajouté à la liste « À surveiller ».')).toBeVisible();
+  await expect(page.getByText('Ce média est déjà surveillé.')).toBeVisible();
 });
 
-test('series information loads season episodes from the mocked catalogue', async ({ page }) => {
+test('series information loads season episodes from the mocked catalogue', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'MediaPlayerCulture', value: 'c=fr|uic=fr', url: baseURL }]);
   await openInteractivePage(page, '/infos/tv/125988');
 
   await expect(page.getByRole('heading', { name: 'Silo' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Saison 1' })).toBeVisible();
   await expect(page.getByText('01 · La Flamme')).toBeVisible();
   await expect(page.getByText('02 · Holston')).toBeVisible();
+  const first = page.locator('.episode-card', { hasText: 'La Flamme' });
+  await expect(first.getByText('S01 · E01')).toBeVisible();
+  await expect(first.getByRole('img', { name: 'Surveillé' }).locator('svg')).toBeVisible();
+  await expect(first.locator('.downloaded')).toHaveCount(0);
+  await expect(page.locator('.episode-card', { hasText: 'Holston' }).locator('.media-status-badge')).toHaveCount(0);
+});
+
+test('cached episode shows the cache badge on its still without another series’ watchlist badge', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'MediaPlayerCulture', value: 'c=fr|uic=fr', url: baseURL }]);
+  await openInteractivePage(page, '/infos/tv/2190');
+  const still = page.locator('.episode-card', { hasText: 'Pilot' }).locator('.episode-still');
+  await expect(still.locator('img')).toBeVisible();
+  await expect(still.getByRole('img', { name: 'En cache' }).locator('svg')).toBeVisible();
+  await expect(still.locator('.watchlisted')).toHaveCount(0);
 });
 
 test('configuration saves API keys against the in-memory credential mock', async ({ page }) => {

@@ -63,8 +63,9 @@ public sealed class PlaywrightApiMockMiddleware(RequestDelegate next)
         };
         if (path == "/catalog/local-status") return new
         {
-            downloads = new[]
+            downloads = new object[]
             {
+                new { tmdbId = 2190, mediaType = "tv", title = "South Park", completed = true, state = "Disponible", seasonNumber = 1, episodeNumber = 1 },
                 new { tmdbId = 1283515, mediaType = "movie", title = "Verity", originalLanguage = "en", state = "Disponible", progress = 100d, downloadRate = 0L, directory = "", completed = true, sourceTitle = "Indexeur test", availablePeers = 0, trackerCount = 0, dhtState = "indisponible", seasonNumber = (int?)null, episodeNumber = (int?)null, bufferedBytes = 0L, requiredBufferBytes = 0L, canStream = true },
                 new { tmdbId = 2316, mediaType = "tv", title = "The Office — S01E02", originalLanguage = "en", state = "Téléchargement en cours", progress = 36d, downloadRate = 0L, directory = "", completed = false, sourceTitle = "Indexeur test", availablePeers = 3, trackerCount = 1, dhtState = "active", seasonNumber = (int?)1, episodeNumber = (int?)2, bufferedBytes = 0L, requiredBufferBytes = 0L, canStream = false }
             },
@@ -77,6 +78,11 @@ public sealed class PlaywrightApiMockMiddleware(RequestDelegate next)
         {
             new { tmdbId = 1283515, mediaType = "movie", title = "Verity", currentTimeSeconds = 419d, durationSeconds = 7257d, progressPercent = 5.78d, updatedAt = UpdatedAt, posterUrl = (string?)null, seasonNumber = (int?)null, episodeNumber = (int?)null, isCompleted = false },
             new { tmdbId = 125988, mediaType = "tv", title = "Silo — S01E02 · Holston", currentTimeSeconds = 600d, durationSeconds = 2700d, progressPercent = 22.22d, updatedAt = UpdatedAt, posterUrl = (string?)null, seasonNumber = (int?)1, episodeNumber = (int?)2, isCompleted = false }
+        };
+        if (path == "/catalog/tv/2190/season/1") return new
+        {
+            seasonNumber = 1,
+            episodes = new[] { new { id = 7101, seasonNumber = 1, episodeNumber = 1, title = "Pilot", still = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='180'/%3E" } }
         };
         if (path.StartsWith("/catalog/tv/125988/season/1", StringComparison.Ordinal)) return new
         {

@@ -166,7 +166,7 @@
   <data name="Common_NotFoundTitle" xml:space="preserve"><value>This page could not be found</value></data>
   <data name="Common_BackHome" xml:space="preserve"><value>Back to home</value></data>
   <data name="Common_ApiConfigurationRequired" xml:space="preserve"><value>API key configuration required…</value></data>
-  <data name="Footer_TmdbDisclaimer" xml:space="preserve"><value>Metadata and posters are provided by TMDB. ÉCRAN is not endorsed or certified by TMDB.</value></data>
+  <data name="Footer_TmdbDisclaimer" xml:space="preserve"><value>Metadata and posters are provided by TMDB. Bobine is not endorsed or certified by TMDB.</value></data>
   <data name="Home_WatchingEyebrow" xml:space="preserve"><value>CONTINUE WATCHING</value></data>
   <data name="Home_CacheTitle" xml:space="preserve"><value>Ready to watch</value></data>
   <data name="Home_WatchlistTitle" xml:space="preserve"><value>Watchlist</value></data>
@@ -268,4 +268,6 @@
   <data name="Genre_Soap" xml:space="preserve"><value>Soap opera</value></data>
   <data name="Genre_TalkShow" xml:space="preserve"><value>Talk show</value></data>
   <data name="Home_DownloadedMovie" xml:space="preserve"><value>Downloaded</value></data>
+  <data name="Details_Cached" xml:space="preserve"><value>Cached</value></data>
+  <data name="Details_Watchlisted" xml:space="preserve"><value>On watchlist</value></data>
 </root>
