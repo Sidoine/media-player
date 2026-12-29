@@ -171,7 +171,7 @@ else
     </PanelCard>
 
     <PanelCard Id="indexes" Title="@L["Settings_Indexers"]" HeaderNote="@($"{Sources.Count + SelectedIndexers.Count} indexeur(s)")" Description="@L["Settings_IndexersDescription"]">
-        <div class="index-actions"><AppButton Variant="light" OnClick='() => OpenIndexerModal("torznab")'>@L["Settings_AddTorznab"]</AppButton><AppButton Variant="glass" OnClick='() => OpenIndexerModalAsync("cardigann")'>@L["Settings_AddCardigann"]</AppButton><AppButton Variant="glass" OnClick='() => OpenIndexerModalAsync("internal")'>@L["Settings_AddInternal"]</AppButton></div>
+        <div class="index-actions"><AppButton Variant="light" OnClick='() => OpenIndexerModalAsync("internal")'>＋ @L["Settings_AddInternal"].Value.TrimEnd('＋', ' ')</AppButton><AppButton Variant="glass" OnClick='() => OpenIndexerModal("torznab")'>＋ @L["Settings_AddTorznab"].Value.TrimEnd('＋', ' ')</AppButton><AppButton Variant="glass" OnClick='() => OpenIndexerModalAsync("cardigann")'>＋ @L["Settings_AddCardigann"].Value.TrimEnd('＋', ' ')</AppButton></div>
         @if (!string.IsNullOrWhiteSpace(SourceMessage)) { <div class="inline-message">@SourceMessage</div> }
         @if (!string.IsNullOrWhiteSpace(DefinitionMessage)) { <div class="inline-message">@DefinitionMessage</div> }
         <div class="source-list">
@@ -207,7 +207,7 @@ else
                         <FormTextField TValue="string" Label="URL de l’API" @bind-Value="NewSourceUrl" Type="url" Placeholder="https://serveur/1/api" Required="true" />
                         <FormTextField TValue="string" Label="Clé API" @bind-Value="NewSourceKey" Type="password" AutoComplete="new-password" Required="true" />
                         <FormCheckbox Class="rights-check" Label="Je confirme que les médias de cette source sont téléchargeables par moi." @bind-Value="RightsConfirmed" />
-                        <AppButton Variant="light" Class="compact" Type="submit" Disabled="@(!RightsConfirmed)">Ajouter l’index</AppButton>
+                        <AppButton Variant="light" Class="compact" Type="submit" Disabled="@(!RightsConfirmed)">＋ Ajouter l’index</AppButton>
                     </form>
                 }
                 else
@@ -222,7 +222,7 @@ else
                             <option value="">@(IndexerModalType == "internal" ? "Choisir un index interne…" : $"Choisir parmi {DefinitionCountText}…")</option>
                             @foreach (var definition in Definitions) { <option value="@definition.Id">@definition.Name · @definition.AccessType</option> }
                         </FormSelect>
-                        <AppButton Variant="light" Class="compact" Disabled="@(string.IsNullOrWhiteSpace(SelectedDefinitionId) || !DefinitionRightsConfirmed || IsAddingDefinition)" OnClick="AddSelectedIndexerAsync">@(IsAddingDefinition ? "Ajout…" : "Ajouter l’index")</AppButton>
+                        <AppButton Variant="light" Class="compact" Disabled="@(string.IsNullOrWhiteSpace(SelectedDefinitionId) || !DefinitionRightsConfirmed || IsAddingDefinition)" OnClick="AddSelectedIndexerAsync">@(IsAddingDefinition ? "Ajout…" : "＋ Ajouter l’index")</AppButton>
                     </div>
                     <FormCheckbox Class="rights-check definition-consent" Label="Je confirme disposer des droits nécessaires pour les médias de cette source." @bind-Value="DefinitionRightsConfirmed" />
                 }
@@ -319,13 +319,17 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && !_settingsNavigationInitialized)
+        if (firstRender)
+        {
+            LanguagePreference = await JS.InvokeAsync<string>("mediaLocalization.getPreference");
+            await LoadAndRenderAsync();
+            return;
+        }
+
+        if (!_settingsNavigationInitialized && _userStatusLoaded && (!_usersEnabled || _isAdministrator))
         {
             _settingsNavigationInitialized = true;
             await JS.InvokeVoidAsync("mediaSettings.init");
-            LanguagePreference = await JS.InvokeAsync<string>("mediaLocalization.getPreference");
-            StateHasChanged();
-            await LoadAndRenderAsync();
         }
     }
 

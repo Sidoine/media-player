@@ -241,7 +241,7 @@
   <data name="Settings_AddCardigann" xml:space="preserve"><value>Add Cardigann index ＋</value></data>
   <data name="Settings_AddInternal" xml:space="preserve"><value>Add internal index ＋</value></data>
   <data name="Settings_NoIndexer" xml:space="preserve"><value>No indexer configured</value></data>
-  <data name="Settings_AddCatalogHint" xml:space="preserve"><value>Add a Torznab catalog or a Cardigann indexer.</value></data>
+  <data name="Settings_AddCatalogHint" xml:space="preserve"><value>Add an internal indexer, a Torznab catalog, or a Cardigann indexer.</value></data>
   <data name="Settings_AddIndexerModal" xml:space="preserve"><value>NEW INDEXER</value></data>
   <data name="Settings_ConfirmRights" xml:space="preserve"><value>I confirm that I have the rights required for media from this source.</value></data>
   <data name="Settings_AddIndex" xml:space="preserve"><value>Add index</value></data>
