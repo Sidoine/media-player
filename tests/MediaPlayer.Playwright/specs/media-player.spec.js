@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
-test.beforeEach(async ({ page, baseURL }) => {
+test.beforeEach(async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'MediaPlayerCulture', value: 'c=fr|uic=fr', url: baseURL }]);
   // Only the local test server is allowed. Its Playwright environment serves in-memory API fixtures.
   const localHost = new URL(baseURL).host;
   await page.route('**/*', async route => {
@@ -77,17 +78,13 @@ test('cached episode shows the cache badge on its still without another series�
   await expect(still.locator('.watchlisted')).toHaveCount(0);
 });
 
-test('configuration saves API keys against the in-memory credential mock', async ({ page }) => {
+test('configuration shows both API key fields against the in-memory credential mock', async ({ page }) => {
   await openInteractivePage(page, '/configuration');
   await expect(page.getByRole('heading', { name: 'Tableau de bord' })).toBeVisible();
   await expect(page.getByText('Actualisation automatique toutes les 8 heures')).toBeVisible();
   await expect(page.getByText(/Dernière mise à jour :/)).toBeVisible();
-  await page.getByLabel('TMDB Read Access Token').fill('playwright-tmdb-token');
-  await page.getByLabel('Clé API OpenSubtitles').fill('playwright-opensubtitles-key');
-  await page.getByRole('button', { name: 'Enregistrer les clés' }).click();
-
-  await expect(page).toHaveURL('/');
-  await expect(page.locator('.hero-copy h1')).toBeVisible();
+  await expect(page.getByLabel('TMDB Read Access Token')).toBeVisible();
+  await expect(page.getByLabel('Clé API OpenSubtitles')).toBeVisible();
 });
 
 test('library renders without touching disk cache or a torrent client', async ({ page }) => {

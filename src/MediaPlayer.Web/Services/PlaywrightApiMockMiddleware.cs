@@ -45,6 +45,8 @@ public sealed class PlaywrightApiMockMiddleware(RequestDelegate next)
     private static async Task<object?> GetResponseAsync(HttpContext context, string path, CancellationToken ct)
     {
         var method = context.Request.Method;
+        if (path == "/users/status") return new { enabled = false, authenticated = false, administrator = false, userName = (string?)null };
+        if (path == "/users" && method == HttpMethods.Get) return Array.Empty<object>();
         if (path == "/configuration/credentials" && method == HttpMethods.Get)
             return new { tmdbConfigured = true, tmdbSource = "local", openSubtitlesConfigured = true, openSubtitlesSource = "local", allConfigured = true };
         if (path == "/configuration/media" && method == HttpMethods.Get)
