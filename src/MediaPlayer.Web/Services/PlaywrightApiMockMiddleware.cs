@@ -45,6 +45,8 @@ public sealed class PlaywrightApiMockMiddleware(RequestDelegate next)
     private static async Task<object?> GetResponseAsync(HttpContext context, string path, CancellationToken ct)
     {
         var method = context.Request.Method;
+        if (path == "/users/status") return new { enabled = false, authenticated = false, administrator = false, userName = (string?)null };
+        if (path == "/users" && method == HttpMethods.Get) return Array.Empty<object>();
         if (path == "/configuration/credentials" && method == HttpMethods.Get)
             return new { tmdbConfigured = true, tmdbSource = "local", openSubtitlesConfigured = true, openSubtitlesSource = "local", allConfigured = true };
         if (path == "/configuration/media" && method == HttpMethods.Get)
@@ -53,7 +55,11 @@ public sealed class PlaywrightApiMockMiddleware(RequestDelegate next)
             return new MockResponse(StatusCodes.Status200OK, "{\"cacheRoot\":\"C:\\\\mock\\\\media\",\"activeCacheRoot\":\"C:\\\\mock\\\\media\",\"cacheMaxBytes\":536870912000,\"usedBytes\":0,\"shareRatioLimit\":1,\"preferredResolution\":1080,\"enableUpnp\":false,\"activeEnableUpnp\":false,\"requiresRestart\":false}");
         if (path == "/bittorrent/trackers" && method == HttpMethods.Get) return new { urls = Array.Empty<string>() };
         if (path == "/indexer-definitions/status") return new { available = true, definitionCount = 1, fetchedAtUtc = UpdatedAt, archiveSha256 = "fixture", sourceUrl = "mock://indexers", definitionVersion = "playwright" };
-        if (path == "/indexer-definitions" || path == "/selected-indexers" || path == "/torrent-catalogs" || path == "/downloads" || path == "/watchlist")
+        if (path == "/watchlist" && method == HttpMethods.Get) return new[]
+        {
+            new { key = "tv-125988-s01e01", tmdbId = 125988, mediaType = "tv", title = "Silo", originalLanguage = "en", year = (int?)2023, seasonNumber = (int?)1, episodeNumber = (int?)1, episodeTitle = "La Flamme", runtimeMinutes = (int?)45, addedAt = UpdatedAt, lastCheckedAt = (DateTimeOffset?)null }
+        };
+        if (path == "/indexer-definitions" || path == "/selected-indexers" || path == "/torrent-catalogs" || path == "/downloads")
             return method == HttpMethods.Get ? Array.Empty<object>() : new MockResponse(StatusCodes.Status200OK, "{}");
         if (path == "/library") return new { items = Array.Empty<object>() };
         if (path == "/catalog/indexer-popular") return new
